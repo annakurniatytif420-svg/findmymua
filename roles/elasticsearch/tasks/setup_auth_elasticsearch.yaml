@@ -1,0 +1,39 @@
+# - - - - - CONFIGURING ELASTICSEARCH CLUSTER AUTHENTICATIONS
+
+    - name: Setup password users
+      when: "('esmaster' in group_names) and (groups['esmaster'].index(ansible_host) == 0)"
+      vars:
+        ansible_python_interpreter: /usr/bin/python3
+      expect:
+        command: /usr/share/elasticsearch/bin/elasticsearch-setup-passwords interactive
+        responses:
+          'Please confirm that you would like to continue \[y/N]': 'y'
+          'Enter password for \[elastic]:': '{{ elastic_password }}'
+          'Reenter password for \[elastic]:': '{{ elastic_password }}'
+          'Enter password for \[apm_system]:': '{{ elastic_password }}'
+          'Reenter password for \[apm_system]:': '{{ elastic_password }}'
+          'Enter password for \[kibana_system]:': '{{ elastic_password }}'
+          'Reenter password for \[kibana_system]:': '{{ elastic_password }}'
+          'Enter password for \[logstash_system]:': '{{ elastic_password }}'
+          'Reenter password for \[logstash_system]:': '{{ elastic_password }}'
+          'Enter password for \[beats_system]:': '{{ elastic_password }}'
+          'Reenter password for \[beats_system]:': '{{ elastic_password }}'
+          'Enter password for \[remote_monitoring_user]:': '{{ elastic_password }}'
+          'Reenter password for \[remote_monitoring_user]:': '{{ elastic_password }}'
+        echo: true
+      register: setup_password
+
+    - debug: var=setup_password.stdout_lines
+      when: "('esmaster' in group_names) and (groups['esmaster'].index(ansible_host) == 0)"
+
+    - shell: curl -XGET --user elastic:{{ elastic_password }} http://{{ ansible_host }}:{{ elastic_http_port }}
+      ignore_errors: yes
+      register: curl_status
+
+    - debug: var=curl_status.stdout_lines
+
+    - shell: curl -XGET --user elastic:{{ elastic_password }} http://{{ ansible_host }}:{{ elastic_http_port }}/_cat/nodes
+      ignore_errors: yes
+      register: cluster_status
+
+    - debug: var=cluster_status.stdout_lines

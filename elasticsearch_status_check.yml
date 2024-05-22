@@ -1,0 +1,12 @@
+---
+- name: Status of all elasticsearch
+  hosts: elastic_hosts
+  gather_facts: false
+  tasks:
+    - name: elasticsearch status
+      shell: "systemctl status elasticsearch"
+      register: service_status
+      failed_when: false
+      changed_when: false
+      
+    - debug: var=service_status.stdout_lines

@@ -1,0 +1,16 @@
+    - name: Wait...
+      wait_for:
+        timeout: 10
+
+    - shell: curl -XGET --user elastic:{{ elastic_password }} http://{{ ansible_host }}:{{ elastic_http_port }}
+      ignore_errors: yes
+      register: curl_status
+
+    - debug: var=curl_status.stdout_lines
+
+    - shell: curl -XGET --user elastic:{{ elastic_password }} http://{{ ansible_host }}:{{ elastic_http_port }}/_cat/nodes
+      ignore_errors: yes
+      register: cluster_status
+
+    - name: Checking if all nodes recognize new data node(s)
+      debug: var=cluster_status.stdout_lines

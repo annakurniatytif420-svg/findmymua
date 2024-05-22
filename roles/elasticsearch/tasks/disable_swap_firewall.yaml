@@ -1,0 +1,21 @@
+# - - - - - BASE SERVER SETUP (DISABLING SWAP AND FIREWALL)
+
+    - name: Disabling swap
+      shell: "swapoff -a"
+
+    - name: Comment out swap entries in /etc/fstab
+      replace:
+        path: /etc/fstab
+        regexp: '^.*swap.*$'
+        replace: '# Deleted by ansible in terms of disabling swap :p'
+
+    - name: Add swapoff -a command to crontab
+      lineinfile:
+        path: /etc/crontab
+        line: "@reboot root swapoff -a"
+        insertafter: EOF
+        state: present
+
+    - name: Disabling UFW
+      ufw:
+        state: disabled

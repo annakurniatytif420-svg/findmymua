@@ -1,0 +1,69 @@
+- name: Install Elasticsearch instance
+  hosts: elastic_hosts
+  become: yes
+  vars:
+    # Mode
+    #This section defines the mode for the Elasticsearch cluster you want to deploy. There are two options:
+
+    #  - initialize: This mode will create a brand new Elasticsearch cluster from scratch.
+    #  - add_data_node: This mode will add a new data node to an existing cluster that was previously deployed using this playbook.
+
+    #!!!Important Notes for add_data_node:
+    #  - Adding Data Nodes: When using add_data_node mode, ensure the server you want to add is included in the 'esdata_join' group within your host inventory.
+    #  - Cluster Consistency: For add_data_node mode to function correctly, the existing cluster must maintain the same composition of nodes:
+    #      - The servers in the 'esdata group' must remain unchanged from the previous deployment.
+    #      - The servers in the 'esmaster group' must remain unchanged from the previous deployment.
+    #  - Configuration Consistency: Ensure the configurations defined in the "Elasticsearch configurations" section haven't changed since the previous deployment.
+    mode: initialize # initialize // add_data_node
+
+    # Playbook steps
+    install_java: yes
+    base_server_setup: yes
+    set_etc_hosts: yes
+    install_elasticsearch: yes
+    config_elasticsearch: yes
+    create_certificate: yes
+    start_elasticsearch: yes
+    setup_auth_elasticsearch: yes
+    install_kibana: yes
+    config_kibana: yes
+    start_kibana: yes
+
+    # Elasticsearch configurations
+    java_version: 11
+    elastic_version: 7.17.9
+    elastic_cluster_name: ResearchSRE-IO
+    hostname_suffix: researchsre.io # Used for common name in /etc/hosts for all nodes, i.e. esmaster01.researchsre.io, esmaster02.researchsre.io, esdata01.researchsre.io
+    elastic_http_port: 9200
+    elastic_password: rahasia2024
+    elastic_cert_password: ''
+    elastic_path_data: /data/elasticsearch
+    elastic_path_repo: /mnt/elasticsearch
+    elastic_path_logs: /var/log/elasticsearch
+    elastic_path_home: /usr/share/elasticsearch
+    elastic_certs_path: /etc/elasticsearch/certs
+
+    # Kibana configurations
+    kibana_version: 7.17.9
+    kibana_http_port: 5601
+
+  pre_tasks:
+    # Elasticsearch pre-tasks
+    - name: Set host's name of master nodes
+      when: "'esmaster' in group_names"
+      set_fact:
+        hosts: "esmaster0{{ groups['esmaster'].index(ansible_host) | int +1 }}.{{ hostname_suffix }}"
+
+    - name: Set host's name of data nodes
+      when: "'esdata' in group_names"
+      set_fact:
+        hosts: "esdata0{{ groups['esdata'].index(ansible_host) | int +1 }}.{{ hostname_suffix }}"
+
+    - name: Set host's name of data_join nodes
+      when: "'esdata_join' in group_names"
+      set_fact:
+        hosts: "esdata00{{ groups['esdata_join'].index(ansible_host) | int + 1 + (groups['esdata'] | length) }}.{{ hostname_suffix }}"
+
+  roles:
+    - java
+    - elasticsearch

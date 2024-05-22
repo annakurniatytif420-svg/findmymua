@@ -1,0 +1,24 @@
+cluster.name: {{ elastic_cluster_name }}
+node.name: {{ hosts }}
+node.master: false
+node.ingest: false
+node.data: true
+path.data: {{ elastic_path_data }}
+path.repo: {{ elastic_path_repo }}
+path.logs: {{ elastic_path_logs }}
+path.home: {{ elastic_path_home }}
+network.host: {{ ansible_default_ipv4.address }}
+http.port: {{ elastic_http_port }}
+bootstrap.memory_lock: true
+discovery.seed_hosts: ["{{ groups['esmaster'] | join('\",\"') }}"]
+cluster.initial_master_nodes: ["{{ groups['esmaster'] | join('\",\"') }}"]
+
+thread_pool.search.queue_size: 100000
+thread_pool.write.queue_size: 5000
+
+xpack.security.enabled: true
+xpack.security.transport.ssl:
+  enabled: true 
+  verification_mode: certificate
+  keystore.path: {{ elastic_certs_path }}/elastic-stack-ca.p12
+  truststore.path: {{ elastic_certs_path }}/elastic-stack-ca.p12

@@ -1,0 +1,36 @@
+# - - - - - DOWNLOADING ELASTICSEARCH PACKAGE
+
+    - name: Checking if a elastic package is exists in /opt
+      stat:
+        path: "/opt/elasticsearch-{{ elastic_version }}-amd64.deb"
+      register: elastic_file
+
+    - name: Download Elasticsearch {{ elastic_version }} package (may take a long time)
+      when: "(ansible_play_hosts_all.index(ansible_host) == 0) and (not elastic_file.stat.exists)"
+      shell: "wget https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{ elastic_version }}-amd64.deb -P /opt/"
+
+    - name: Transfer elastic deb file to all nodes
+      synchronize:
+        src: "/opt/elasticsearch-{{ elastic_version }}-amd64.deb"
+        dest: /opt/
+      delegate_to: "{{ ansible_play_hosts_all.0 }}"
+
+# - - - - - INSTALLING ELASTICSEARCH PACKAGE
+
+    - name: Ensure Elastic package is fully uninstalled from servers
+      shell: "dpkg -P elasticsearch"
+      ignore_errors: true
+
+    - name: Deleting all files related to Elasticsearch
+      file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+       - "{{ elastic_path_data }}"
+       - "{{ elastic_path_repo }}"
+       - /var/lib/elasticsearch
+       - /usr/share/elasticsearch
+       - /etc/elasticsearch
+
+    - name: Install Elastic
+      shell: "dpkg -i /opt/elasticsearch-{{ elastic_version }}-amd64.deb"

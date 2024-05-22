@@ -1,0 +1,49 @@
+# - - - - - BASE SERVER SETUP (DISABLING SWAP AND FIREWALL)
+
+- include_tasks: disable_swap_firewall.yaml
+  when: base_server_setup
+
+# - - - - - SET SERVER HOST'S NAME AND SET /ETC/HOSTS
+
+- include_tasks: set_etc_hosts.yaml
+  when: set_etc_hosts
+
+# - - - - - INSTALL ELASTICSEARCH PACKAGE
+
+- include_tasks: install_elasticsearch.yaml
+  when: install_elasticsearch
+
+# - - - - - ELASTICSEARCH CONFIGURATIONS
+
+- include_tasks: config_elasticsearch_cluster.yaml
+  when: config_elasticsearch
+
+# - - - - - CREATING CLUSTER'S CERTIFICATE
+
+- include_tasks: create_certificate.yaml
+  when: create_certificate
+
+# - - - - - STARTING ELASTICSEARCH
+
+- include_tasks: start_elasticsearch.yaml
+  when: start_elasticsearch
+
+# - - - - - CONFIGURING ELASTICSEARCH CLUSTER AUTHENTICATIONS
+
+- include_tasks: setup_auth_elasticsearch.yaml
+  when: setup_auth_elasticsearch
+
+# - - - - - INSTALL KIBANA PACKAGE
+
+- include_tasks: install_kibana.yaml
+  when: "('esmaster' in group_names) and (groups['esmaster'].index(ansible_host) == 0) and install_kibana"
+
+# - - - - - CONFIGURING KIBANA
+
+- include_tasks: config_kibana.yaml
+  when: "('esmaster' in group_names) and (groups['esmaster'].index(ansible_host) == 0) and config_kibana"
+
+# - - - - - STARTING KIBANA
+
+- include_tasks: start_kibana.yaml
+  when: "('esmaster' in group_names) and (groups['esmaster'].index(ansible_host) == 0) and start_kibana"

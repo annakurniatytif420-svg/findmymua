@@ -1,0 +1,60 @@
+- name: Install Elasticsearch instance
+  hosts: elastic_hosts
+  vars:
+    elastic_path_data: /data/elasticsearch
+    elastic_path_repo: /mnt/elasticsearch
+    elastic_path_logs: /var/log/elasticsearch
+    elastic_path_home: /usr/share/elasticsearch
+    elastic_certs_path: /etc/elasticsearch/certs
+  tasks:
+    - name: elasticsearch status
+      shell: "systemctl elasticsearch"
+      register: elasticsearch_status
+      ignore_errors: true
+
+    - debug: var=elasticsearch_status.stdout_lines  
+
+    - name: Stop elasticsearch
+      service: name=elasticsearch state=stopped
+      ignore_errors: yes
+
+    - name: elasticsearch status
+      shell: "systemctl elasticsearch"
+      register: elasticsearch_status
+      ignore_errors: true
+
+    - debug: var=elasticsearch_status.stdout_lines  
+
+    - shell: dpkg -P elasticsearch kibana
+
+    - name: Removing files
+      file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+       - "{{ elastic_path_home }}"
+       - /etc/elasticsearch
+       - /var/lib/kibana
+       - /etc/kibana
+
+    - name: backup elasticsearch data
+      command: "mv {{ item }} {{ item }}-{{ ansible_date_time.iso8601 }}"
+      ignore_errors: yes
+      loop:
+        - /var/lib/elasticsearch
+        - "{{ elastic_path_data }}"
+        - "{{ elastic_path_repo }}"
+
+    - name: delete memlock from /etc/security/limits.conf
+      blockinfile:
+        path: /etc/security/limits.conf
+        insertafter: EOF
+        state: absent
+        block: |
+          elasticsearch soft memlock unlimited
+          elasticsearch hard memlock unlimited
+
+    - name: delete /etc/systemd/system/elasticsearch.service.d/override.conf
+      file:
+        path: /etc/systemd/system/elasticsearch.service.d/override.conf
+        state: absent

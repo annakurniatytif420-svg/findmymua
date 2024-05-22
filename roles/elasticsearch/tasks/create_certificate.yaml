@@ -1,0 +1,45 @@
+# - - - - - CREATING CLUSTER'S CERTIFICATE
+
+    - name: copy .sh to servers
+      when: "('esmaster' in group_names) and (groups['esmaster'].index(ansible_host) == 0)"
+      template:
+        src: create_cert.sh.j2
+        dest: /opt/create_cert.sh
+        mode: 755
+
+    - name: Run the script
+      when: "('esmaster' in group_names) and (groups['esmaster'].index(ansible_host) == 0)"
+      shell: "/opt/create_cert.sh"
+      register: isCreated
+
+    - debug:
+        var: isCreated.stdout_lines
+      when: "('esmaster' in group_names) and (groups['esmaster'].index(ansible_host) == 0)"
+
+    - name: Install dependencies for next steps
+      apt:
+        name:
+          - sshpass
+          - rsync
+          - python3-pexpect
+          - curl
+        state: present
+
+    - name: Transfer file from Elastic master to all nodes
+      synchronize:
+        src: "{{ elastic_certs_path }}"
+        dest: /etc/elasticsearch/
+      delegate_to: "{{ groups['esmaster'][0] }}"
+
+    - name: Change file ownership, group and permissions elastic-stack-ca.p12
+      file:
+        path: "{{ elastic_certs_path }}/elastic-stack-ca.p12"
+        owner: elasticsearch
+        group: elasticsearch
+        mode: 0755
+
+    - name: Re-generate keystore and truststore (if certificate is using password)
+      shell: "echo '{{ elastic_cert_password }}' | /usr/share/elasticsearch/bin/elasticsearch-keystore add xpack.security.transport.ssl.{{ item }}.secure_password -f --stdin"
+      loop:
+        - keystore
+        - truststore

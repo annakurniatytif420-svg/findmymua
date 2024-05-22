@@ -1,0 +1,51 @@
+# - - - - - ELASTICSEARCH CONFIGURATIONS
+
+    - name: Set JVM on all nodes
+      template:
+        src: jvm.options
+        dest: /etc/elasticsearch/jvm.options.d/
+
+    - name: copy elasticsearch.conf to master nodes
+      when: "('esmaster' in group_names)"
+      template:
+        src: cluster_master_elasticsearch.yml
+        dest: /etc/elasticsearch/elasticsearch.yml
+    
+    - name: copy elasticsearch.conf to data nodes
+      when: "('esdata' in group_names)"
+      template:
+        src: cluster_data_elasticsearch.yml
+        dest: /etc/elasticsearch/elasticsearch.yml
+
+    - name: Create directories and set ownership
+      file:
+        path: "{{ item }}"
+        state: directory
+        owner: elasticsearch
+        group: elasticsearch
+        mode: 0755
+      loop:
+        - "{{ elastic_path_data }}"
+        - "{{ elastic_path_repo }}"
+        - "{{ elastic_certs_path }}"
+
+    - name: Add memlock to /etc/security/limits.conf
+      blockinfile:
+        path: /etc/security/limits.conf
+        insertafter: EOF
+        block: |
+          elasticsearch soft memlock unlimited
+          elasticsearch hard memlock unlimited
+
+    - name: Add memlock to /etc/systemd/system/elasticsearch.service.d/override.conf
+      blockinfile:
+        path: /etc/systemd/system/elasticsearch.service.d/override.conf
+        insertafter: EOF
+        block: |
+          [Service]
+          LimitMEMLOCK=infinity
+        create: yes
+
+    - name: Reload systemd
+      systemd:
+        daemon_reload: yes

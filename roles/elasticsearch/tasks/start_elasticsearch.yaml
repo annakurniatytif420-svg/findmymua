@@ -1,0 +1,7 @@
+# - - - - - STARTING ELASTICSEARCH
+
+    - name: Start Elasticsearch
+      service:
+        name: elasticsearch
+        state: started
+        enabled: yes

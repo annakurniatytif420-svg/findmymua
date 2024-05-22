@@ -1,0 +1,29 @@
+# - - - - - DOWNLOADING KIBANA PACKAGE
+
+    - name: Checking if kibana {{ kibana_version }} package is exists in /opt
+      stat:
+        path: "/opt/kibana-{{ kibana_version }}-amd64.deb"
+      register: elastic_file
+
+    - name: Download Kibana {{ kibana_version }} package
+      when: not elastic_file.stat.exists
+      get_url:
+        url: https://artifacts.elastic.co/downloads/kibana/kibana-{{ kibana_version }}-amd64.deb
+        dest: /opt/ 
+
+# - - - - - INSTALLING KIBANA PACKAGE
+
+    - name: Ensure kibana package is fully uninstalled from servers
+      shell: "dpkg -P kibana"
+      ignore_errors: yes
+
+    - name: Removing all kibana-related file
+      file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+       - /var/lib/kibana
+       - /etc/kibana
+
+    - name: Install Kibana
+      shell: "dpkg -i /opt/kibana-{{ kibana_version }}-amd64.deb"

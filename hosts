@@ -1,0 +1,18 @@
+[all:vars]
+ansible_user=root
+ansible_password=rahasia2024
+
+[elastic_hosts:children]
+esmaster
+esdata
+esdata_join
+
+[esmaster]
+10.100.1.73
+
+[esdata]
+10.100.1.72
+
+# Below is list of data nodes that want to join after cluster started/running
+# please do not remove 'esmaster' and 'esdata' group members that have been running elastic cluster
+[esdata_join]
