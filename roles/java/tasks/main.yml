@@ -1,2 +1,2 @@
-- include_tasks: install_java.yaml
+- ansible.builtin.include_tasks: install_java.yaml
   when: install_java

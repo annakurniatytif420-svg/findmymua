@@ -1,7 +1,7 @@
 # - - - - - STARTING KIBANA
 
     - name: Start Kibana
-      service:
+      ansible.builtin.service:
         name: kibana
         state: started
         enabled: yes

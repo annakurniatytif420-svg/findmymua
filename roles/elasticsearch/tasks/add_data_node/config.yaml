@@ -1,17 +1,17 @@
 # - - - - - ELASTICSEARCH CONFIGURATIONS
 
     - name: Set JVM on all nodes
-      template:
+      ansible.builtin.template:
         src: jvm.options
         dest: /etc/elasticsearch/jvm.options.d/
 
     - name: copy elasticsearch.conf to data nodes
-      template:
+      ansible.builtin.template:
         src: cluster_data_elasticsearch.yml
         dest: /etc/elasticsearch/elasticsearch.yml
 
     - name: Create directories and set ownership
-      file:
+      ansible.builtin.file:
         path: "{{ item }}"
         state: directory
         owner: elasticsearch
@@ -23,7 +23,7 @@
         - "{{ elastic_certs_path }}"
 
     - name: Add memlock to /etc/security/limits.conf
-      blockinfile:
+      ansible.builtin.blockinfile:
         path: /etc/security/limits.conf
         insertafter: EOF
         block: |
@@ -31,7 +31,7 @@
           elasticsearch hard memlock unlimited
 
     - name: Add memlock to /etc/systemd/system/elasticsearch.service.d/override.conf
-      blockinfile:
+      ansible.builtin.blockinfile:
         path: /etc/systemd/system/elasticsearch.service.d/override.conf
         insertafter: EOF
         block: |
@@ -40,5 +40,5 @@
         create: yes
 
     - name: Reload systemd
-      systemd:
+      ansible.builtin.systemd:
         daemon_reload: yes

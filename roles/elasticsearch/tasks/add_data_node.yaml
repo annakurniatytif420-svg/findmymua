@@ -1,36 +1,36 @@
-- include_tasks: add_data_node/java.yaml
+- ansible.builtin.include_tasks: add_data_node/java.yaml
   when: "('esdata_join' in group_names)"
 
 # - - - - - BASE SERVER SETUP (DISABLING SWAP AND FIREWALL)
 
-- include_tasks: disable_swap_firewall.yaml
+- ansible.builtin.include_tasks: disable_swap_firewall.yaml
   when: "('esdata_join' in group_names) and base_server_setup"
 
 # - - - - - SET SERVER HOST'S NAME AND SET /ETC/HOSTS
 
-- include_tasks: set_etc_hosts.yaml
+- ansible.builtin.include_tasks: set_etc_hosts.yaml
   when: set_etc_hosts
 
 # - - - - - INSTALL ELASTICSEARCH PACKAGE
 
-- include_tasks: install_elasticsearch.yaml
+- ansible.builtin.include_tasks: install_elasticsearch.yaml
   when: "('esdata_join' in group_names) and install_elasticsearch"
 
 # - - - - - CONFIG ELASTICSEARCH
 
-- include_tasks: add_data_node/config.yaml
+- ansible.builtin.include_tasks: add_data_node/config.yaml
   when: "('esdata_join' in group_names) and config_elasticsearch"
 
 # - - - - - COPY CERTIFICATE
 
-- include_tasks: add_data_node/certificate.yaml
+- ansible.builtin.include_tasks: add_data_node/certificate.yaml
   when: "('esdata_join' in group_names) and create_certificate"
 
 # - - - - - START ELASTICSEARCH
 
-- include_tasks: start_elasticsearch.yaml
+- ansible.builtin.include_tasks: start_elasticsearch.yaml
   when: "('esdata_join' in group_names) and start_elasticsearch"
 
 # - - - - - CHECK
 
-- include_tasks: add_data_node/check.yaml
+- ansible.builtin.include_tasks: add_data_node/check.yaml

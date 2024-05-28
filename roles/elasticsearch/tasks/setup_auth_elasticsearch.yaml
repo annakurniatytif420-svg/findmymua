@@ -4,7 +4,7 @@
       when: "('esmaster' in group_names) and (groups['esmaster'].index(ansible_host) == 0)"
       vars:
         ansible_python_interpreter: /usr/bin/python3
-      expect:
+      ansible.builtin.expect:
         command: /usr/share/elasticsearch/bin/elasticsearch-setup-passwords interactive
         responses:
           'Please confirm that you would like to continue \[y/N]': 'y'
@@ -23,17 +23,17 @@
         echo: true
       register: setup_password
 
-    - debug: var=setup_password.stdout_lines
+    - ansible.builtin.debug: var=setup_password.stdout_lines
       when: "('esmaster' in group_names) and (groups['esmaster'].index(ansible_host) == 0)"
 
-    - shell: curl -XGET --user elastic:{{ elastic_password }} http://{{ ansible_host }}:{{ elastic_http_port }}
+    - ansible.builtin.shell: curl -XGET --user elastic:{{ elastic_password }} http://{{ ansible_host }}:{{ elastic_http_port }}
       ignore_errors: yes
       register: curl_status
 
-    - debug: var=curl_status.stdout_lines
+    - ansible.builtin.debug: var=curl_status.stdout_lines
 
-    - shell: curl -XGET --user elastic:{{ elastic_password }} http://{{ ansible_host }}:{{ elastic_http_port }}/_cat/nodes
+    - ansible.builtin.shell: curl -XGET --user elastic:{{ elastic_password }} http://{{ ansible_host }}:{{ elastic_http_port }}/_cat/nodes
       ignore_errors: yes
       register: cluster_status
 
-    - debug: var=cluster_status.stdout_lines
+    - ansible.builtin.debug: var=cluster_status.stdout_lines

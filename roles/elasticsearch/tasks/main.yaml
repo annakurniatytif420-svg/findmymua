@@ -1,5 +1,5 @@
-- include_tasks: initialize.yaml
+- ansible.builtin.include_tasks: initialize.yaml
   when: "(('esdata' in group_names) or ('esmaster' in group_names)) and (mode == 'initialize')"
 
-- include_tasks: add_data_node.yaml
+- ansible.builtin.include_tasks: add_data_node.yaml
   when: mode == "add_data_node"

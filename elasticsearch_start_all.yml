@@ -4,16 +4,16 @@
   gather_facts: false
   tasks:
     - name: start elasticsearch
-      service: name=elasticsearch state=started enabled=yes
+      ansible.builtin.service: name=elasticsearch state=started enabled=yes
       
     - name: Checking..
-      wait_for:
+      ansible.builtin.wait_for:
         timeout: 3
 
     - name: elasticsearch status
-      shell: "systemctl status elasticsearch"
+      ansible.builtin.shell: "systemctl status elasticsearch"
       register: service_status
       failed_when: false
       changed_when: false
       
-    - debug: var=service_status.stdout_lines
+    - ansible.builtin.debug: var=service_status.stdout_lines

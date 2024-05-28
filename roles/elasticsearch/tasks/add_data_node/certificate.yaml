@@ -1,7 +1,7 @@
 # - - - - - CREATING CLUSTER'S CERTIFICATE
 
     - name: Install dependencies for next steps
-      apt:
+      ansible.builtin.apt:
         name:
           - sshpass
           - rsync
@@ -10,20 +10,20 @@
         state: present
 
     - name: Transfer file from Elastic master to all nodes
-      synchronize:
+      ansible.posix.synchronize:
         src: "{{ elastic_certs_path }}"
         dest: /etc/elasticsearch/
       delegate_to: "{{ groups['esmaster'][0] }}"
 
     - name: Change file ownership, group and permissions elastic-stack-ca.p12
-      file:
+      ansible.builtin.file:
         path: "{{ elastic_certs_path }}/elastic-stack-ca.p12"
         owner: elasticsearch
         group: elasticsearch
         mode: 0755
 
     - name: Re-generate keystore and truststore (if certificate is using password)
-      shell: "echo '{{ elastic_cert_password }}' | /usr/share/elasticsearch/bin/elasticsearch-keystore add xpack.security.transport.ssl.{{ item }}.secure_password -f --stdin"
+      ansible.builtin.shell: "echo '{{ elastic_cert_password }}' | /usr/share/elasticsearch/bin/elasticsearch-keystore add xpack.security.transport.ssl.{{ item }}.secure_password -f --stdin"
       loop:
         - keystore
         - truststore

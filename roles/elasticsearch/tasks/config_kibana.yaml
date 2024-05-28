@@ -2,6 +2,6 @@
 
     - name: Copy kibana.yml to server
       when: "('esmaster' in group_names) and (groups['esmaster'].index(ansible_host) == 0)"
-      template:
+      ansible.builtin.template:
         src: kibana.yml.j2
         dest: /etc/kibana/kibana.yml

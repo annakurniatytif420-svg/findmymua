@@ -51,17 +51,17 @@
     # Elasticsearch pre-tasks
     - name: Set host's name of master nodes
       when: "'esmaster' in group_names"
-      set_fact:
+      ansible.builtin.set_fact:
         hosts: "esmaster0{{ groups['esmaster'].index(ansible_host) | int +1 }}.{{ hostname_suffix }}"
 
     - name: Set host's name of data nodes
       when: "'esdata' in group_names"
-      set_fact:
+      ansible.builtin.set_fact:
         hosts: "esdata0{{ groups['esdata'].index(ansible_host) | int +1 }}.{{ hostname_suffix }}"
 
     - name: Set host's name of data_join nodes
       when: "'esdata_join' in group_names"
-      set_fact:
+      ansible.builtin.set_fact:
         hosts: "esdata00{{ groups['esdata_join'].index(ansible_host) | int + 1 + (groups['esdata'] | length) }}.{{ hostname_suffix }}"
 
   roles:

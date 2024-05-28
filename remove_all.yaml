@@ -8,27 +8,27 @@
     elastic_certs_path: /etc/elasticsearch/certs
   tasks:
     - name: elasticsearch status
-      shell: "systemctl elasticsearch"
+      ansible.builtin.shell: "systemctl elasticsearch"
       register: elasticsearch_status
       ignore_errors: true
 
-    - debug: var=elasticsearch_status.stdout_lines  
+    - ansible.builtin.debug: var=elasticsearch_status.stdout_lines  
 
     - name: Stop elasticsearch
-      service: name=elasticsearch state=stopped
+      ansible.builtin.service: name=elasticsearch state=stopped
       ignore_errors: yes
 
     - name: elasticsearch status
-      shell: "systemctl elasticsearch"
+      ansible.builtin.shell: "systemctl elasticsearch"
       register: elasticsearch_status
       ignore_errors: true
 
-    - debug: var=elasticsearch_status.stdout_lines  
+    - ansible.builtin.debug: var=elasticsearch_status.stdout_lines  
 
-    - shell: dpkg -P elasticsearch kibana
+    - ansible.builtin.shell: dpkg -P elasticsearch kibana
 
     - name: Removing files
-      file:
+      ansible.builtin.file:
         path: "{{ item }}"
         state: absent
       loop:
@@ -38,7 +38,7 @@
        - /etc/kibana
 
     - name: backup elasticsearch data
-      command: "mv {{ item }} {{ item }}-{{ ansible_date_time.iso8601 }}"
+      ansible.builtin.command: "mv {{ item }} {{ item }}-{{ ansible_date_time.iso8601 }}"
       ignore_errors: yes
       loop:
         - /var/lib/elasticsearch
@@ -46,7 +46,7 @@
         - "{{ elastic_path_repo }}"
 
     - name: delete memlock from /etc/security/limits.conf
-      blockinfile:
+      ansible.builtin.blockinfile:
         path: /etc/security/limits.conf
         insertafter: EOF
         state: absent
@@ -55,6 +55,6 @@
           elasticsearch hard memlock unlimited
 
     - name: delete /etc/systemd/system/elasticsearch.service.d/override.conf
-      file:
+      ansible.builtin.file:
         path: /etc/systemd/system/elasticsearch.service.d/override.conf
         state: absent

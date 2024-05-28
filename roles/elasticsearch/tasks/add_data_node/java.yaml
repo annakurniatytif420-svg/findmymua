@@ -1,18 +1,18 @@
     - name: Install openjdk-jdk
-      when: install_java
-      apt:
+      ansible.builtin.apt:
         name: "openjdk-{{ java_version }}-jdk"
         state: present
 
-    - name: Set desired Java version as default
-      when: install_java
-      alternatives:
-        name: java
-        path: "/usr/lib/jvm/java-{{ java_version }}-openjdk-amd64/bin/java"
-        priority: 1234
+    - ansible.builtin.shell: "update-alternatives --list java | grep java-{{ java_version }}"
+      register: java_bin
+      changed_when: false
 
-    - shell: java -version 2>&1 | grep version | awk '{print $3}'
-      register: java_version_status
-      
-    - debug:
-        msg: "Current default Java version: {{ java_version_status.stdout }}"
+    - ansible.builtin.shell: "update-alternatives --list javac | grep java-{{ java_version }}"
+      register: javac_bin
+      changed_when: false
+
+    - name: Set desired Java version as default
+      community.general.alternatives: name=java path="{{ java_bin.stdout_lines.0 }}" priority=1234
+
+    - name: Set desired Javac version as default
+      community.general.alternatives: name=javac path="{{ javac_bin.stdout_lines.0 }}" priority=1234
